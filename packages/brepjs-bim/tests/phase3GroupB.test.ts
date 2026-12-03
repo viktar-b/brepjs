@@ -6,7 +6,7 @@ import { initKernel } from '../../../tests/setup.js';
 import * as WebIFC from 'web-ifc';
 import { BimDocument } from '../src/model/bimDocument.js';
 import { toIfc } from '../src/serialize/toIfc.js';
-import { disposeImportedModel, fromIfc } from '../src/index.js';
+import { disposeImportedModel, fromIfc } from '../src/ifc.js';
 
 beforeAll(async () => {
   await initKernel();
@@ -157,7 +157,7 @@ function buildGroupBModel(): GroupBModel {
     slab.value
   );
   if (!covering.ok) throw new Error(covering.error.message);
-  model.placeIn(covering.value, storeyId);
+  // SPS007: a hosted covering is an aggregated part of its host, so it has no container.
   unwrap(
     model.defineType({
       definitionKey: 'fixture/covering',

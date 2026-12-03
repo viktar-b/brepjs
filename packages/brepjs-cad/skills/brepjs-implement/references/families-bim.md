@@ -8,7 +8,8 @@ hand-model it with `box`/`fuse`. Use the declarative family layer: components �
 import 'brepjs/quick';
 import { csg, unwrap } from 'brepjs';
 import { family, el, resolve, evaluateModel, tTranslate } from 'brepjs-families';
-import { familiesToBim, toIfc } from 'brepjs-bim';
+import { familiesToBim } from 'brepjs-bim/families';
+import { toIfc } from 'brepjs-bim/ifc';
 
 const Door = family<{ width: number; height: number; at: number }>(
   'Door',
@@ -67,8 +68,9 @@ const bytes = unwrap(await toIfc(bim, { applicationName: 'agent', applicationVer
 - **Every element that reaches IFC needs an explicit `key`.** Key paths (`ground/south/voids:entry`)
   are the identity: reorder siblings and GlobalIds stay stable. Unkeyed → `FAMILIES_UNKEYED_ELEMENT`.
 - **Every element needs a `Storey` ancestor** (`FAMILIES_NO_STOREY`): IFC requires spatial containment.
-  An occurrence can instead name a `container`, be an aggregated part (`decomposition` with
-  `kind: 'aggregate'`; a nested part still needs containment), or opt out with `container: null`.
+  An occurrence can instead name a `container`, or be an aggregated part (`decomposition` with
+  `kind: 'aggregate'`). An aggregated part takes no `container`
+  (`FAMILIES_AGGREGATED_PART_CONTAINED`); a nested part still needs containment.
 - **Openings are fill-role families in the host's `voids`** — never a bare cut. An anonymous
   (non-fill) void is rejected (`FAMILIES_ANONYMOUS_VOID`): it would cut the viewport solid while the
   parametric IFC body stays solid.

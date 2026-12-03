@@ -1,14 +1,9 @@
 import { box, unwrap } from 'brepjs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { initKernel } from '../../../tests/setup.js';
-import {
-  authoring,
-  BimDocument,
-  type BimTypeSpec,
-  fromIfc,
-  toIfc,
-  disposeImportedModel,
-} from '../src/index.js';
+import { authoring } from '../src/authoring.js';
+import { BimDocument, type BimTypeSpec } from '../src/index.js';
+import { fromIfc, toIfc, disposeImportedModel } from '../src/ifc.js';
 import { identityPlacement } from '../src/types/placementDefinition.js';
 import { addDeliveryStorey } from './helpers/deliveryStorey.js';
 
@@ -251,7 +246,8 @@ describe('authored shared definitions and occurrence semantics', () => {
     const parent = unwrap(
       authoring(doc).addElementAssembly({ name: 'Module' }, { stableKey: 'assembly' })
     );
-    const level = addDeliveryStorey(doc, parent);
+    // SPS007: nested parts keep their own container; the aggregated part does not.
+    const level = addDeliveryStorey(doc, parent, first, second);
     unwrap(doc.nest(parent, second));
     unwrap(doc.nest(parent, first));
     unwrap(doc.aggregate(parent, third));
